@@ -1,0 +1,24 @@
+# Java / Maven
+backend-java/target/
+*.class
+
+# Node
+frontend/node_modules/
+frontend/dist/
+frontend/.vite/
+
+# Python
+**/__pycache__/
+**/.pytest_cache/
+**/.venv/
+algorithm-python/.models/
+*.py[cod]
+
+# Local secrets and generated data
+.env
+.env.production
+**/.env
+backups/
+uploads/
+mysql-data/
+test-results/

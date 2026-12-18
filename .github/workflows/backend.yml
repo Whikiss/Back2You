@@ -1,0 +1,33 @@
+name: Backend checks
+on:
+  push:
+    paths: ['backend-java/**', 'algorithm-python/**', '.github/workflows/backend.yml']
+  pull_request:
+    paths: ['backend-java/**', 'algorithm-python/**', '.github/workflows/backend.yml']
+jobs:
+  java:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+      - run: mvn -B -f backend-java/pom.xml test
+  python:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: algorithm-python
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          cache: pip
+          cache-dependency-path: algorithm-python/requirements-lock.txt
+      - run: python -m pip install -r requirements-lock.txt
+      - run: python -m unittest discover -s tests -v
+      - run: python experiments/pso.py --seed 42
+

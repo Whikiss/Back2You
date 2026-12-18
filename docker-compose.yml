@@ -1,0 +1,76 @@
+services:
+  mysql:
+    image: mysql:8.4
+    container_name: lost-found-mysql
+    restart: unless-stopped
+    environment:
+      MYSQL_DATABASE: ${MYSQL_DATABASE:-lost_found}
+      MYSQL_USER: ${MYSQL_USER:-lostfound}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:-change-me-local}
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-change-root-local}
+      TZ: Asia/Shanghai
+    ports:
+      - "127.0.0.1:3307:3306"
+    volumes:
+      - mysql-data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -uroot -p$$MYSQL_ROOT_PASSWORD"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  algorithm:
+    build:
+      context: ./algorithm-python
+      args:
+        REGISTRY: ${IMAGE_REGISTRY:-docker.io}
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:8002:8001"
+
+  mailpit:
+    image: ${MAILPIT_IMAGE:-axllent/mailpit:v1.27}
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:8025:8025"
+      - "127.0.0.1:1025:1025"
+
+  backend:
+    build:
+      context: ./backend-java
+      args:
+        REGISTRY: ${IMAGE_REGISTRY:-docker.io}
+    restart: unless-stopped
+    depends_on:
+      mysql:
+        condition: service_healthy
+      algorithm:
+        condition: service_healthy
+      mailpit:
+        condition: service_started
+    environment:
+      DB_URL: jdbc:mysql://mysql:3306/${MYSQL_DATABASE:-lost_found}?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai
+      DB_USERNAME: ${MYSQL_USER:-lostfound}
+      DB_PASSWORD: ${MYSQL_PASSWORD:-change-me-local}
+      ALGORITHM_SERVICE_URL: http://algorithm:8001
+      SMTP_HOST: mailpit
+      SMTP_PORT: 1025
+      MAIL_ENABLED: "true"
+      MAIL_FROM: back2you@localhost
+      PUBLIC_URL: ${PUBLIC_URL:-http://localhost:8081}
+      VISION_ENABLED: ${VISION_ENABLED:-true}
+      DASHSCOPE_API_KEY: ${DASHSCOPE_API_KEY:-}
+      QWEN_BASE_URL: ${QWEN_BASE_URL:-https://dashscope.aliyuncs.com/compatible-mode/v1}
+      QWEN_MODEL: ${QWEN_MODEL:-qwen-vl-plus}
+      ADMIN_USERNAME: ${ADMIN_USERNAME:-}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:-}
+      UPLOAD_DIR: /app/uploads
+    ports:
+      - "127.0.0.1:8081:8080"
+    volumes:
+      - uploads:/app/uploads
+
+volumes:
+  mysql-data:
+  uploads:
+

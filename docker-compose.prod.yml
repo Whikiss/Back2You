@@ -1,0 +1,99 @@
+name: back2you
+
+services:
+  caddy:
+    image: ${CADDY_IMAGE:-caddy:2.10-alpine}
+    restart: unless-stopped
+    depends_on:
+      frontend:
+        condition: service_healthy
+    environment:
+      DOMAIN: ${DOMAIN:?Set DOMAIN in .env.production}
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    volumes:
+      - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+      - caddy-config:/config
+
+  frontend:
+    build:
+      context: ./frontend
+      args:
+        REGISTRY: ${IMAGE_REGISTRY:-docker.io}
+    restart: unless-stopped
+    depends_on:
+      backend:
+        condition: service_healthy
+
+  mysql:
+    image: ${MYSQL_IMAGE:-mysql:8.4}
+    restart: unless-stopped
+    environment:
+      MYSQL_DATABASE: ${MYSQL_DATABASE:-lost_found}
+      MYSQL_USER: ${MYSQL_USER:-lostfound}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:?Set MYSQL_PASSWORD}
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:?Set MYSQL_ROOT_PASSWORD}
+      TZ: Asia/Shanghai
+    volumes:
+      - mysql-data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -uroot -p$$MYSQL_ROOT_PASSWORD"]
+      interval: 5s
+      timeout: 3s
+      retries: 30
+
+  algorithm:
+    build:
+      context: ./algorithm-python
+      args:
+        REGISTRY: ${IMAGE_REGISTRY:-docker.io}
+        EMBEDDING_MODEL: ${EMBEDDING_MODEL:-BAAI/bge-small-zh-v1.5}
+    restart: unless-stopped
+    environment:
+      MATCHING_SEMANTIC_MODEL: ${EMBEDDING_MODEL:-BAAI/bge-small-zh-v1.5}
+      MATCHING_MODEL_DIR: /opt/models
+      MATCHING_SEMANTIC_ALPHA: ${MATCHING_SEMANTIC_ALPHA:-0.22}
+
+  backend:
+    build:
+      context: ./backend-java
+      args:
+        REGISTRY: ${IMAGE_REGISTRY:-docker.io}
+    restart: unless-stopped
+    depends_on:
+      mysql:
+        condition: service_healthy
+      algorithm:
+        condition: service_healthy
+    environment:
+      DB_URL: jdbc:mysql://mysql:3306/${MYSQL_DATABASE:-lost_found}?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai
+      DB_USERNAME: ${MYSQL_USER:-lostfound}
+      DB_PASSWORD: ${MYSQL_PASSWORD:?Set MYSQL_PASSWORD}
+      ALGORITHM_SERVICE_URL: http://algorithm:8001
+      MAIL_ENABLED: ${MAIL_ENABLED:-true}
+      SMTP_HOST: ${SMTP_HOST:?Set SMTP_HOST}
+      SMTP_PORT: ${SMTP_PORT:-587}
+      SMTP_USERNAME: ${SMTP_USERNAME:-}
+      SMTP_PASSWORD: ${SMTP_PASSWORD:-}
+      SMTP_AUTH: ${SMTP_AUTH:-true}
+      SMTP_TLS: ${SMTP_TLS:-true}
+      MAIL_FROM: ${MAIL_FROM:?Set MAIL_FROM}
+      PUBLIC_URL: https://${DOMAIN:?Set DOMAIN}
+      VISION_ENABLED: ${VISION_ENABLED:-true}
+      DASHSCOPE_API_KEY: ${DASHSCOPE_API_KEY:-}
+      QWEN_BASE_URL: ${QWEN_BASE_URL:-https://dashscope.aliyuncs.com/compatible-mode/v1}
+      QWEN_MODEL: ${QWEN_MODEL:-qwen-vl-plus}
+      ADMIN_USERNAME: ${ADMIN_USERNAME:-}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:-}
+      UPLOAD_DIR: /app/uploads
+    volumes:
+      - uploads:/app/uploads
+
+volumes:
+  mysql-data:
+  uploads:
+  caddy-data:
+  caddy-config:
