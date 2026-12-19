@@ -38,7 +38,7 @@ class MatchingTest(unittest.TestCase):
         self.assertIn("title", payload["matches"][0]["signals"])
 
     def test_neural_semantic_similarity_separates_synonym_from_unrelated_object(self):
-        if not encoder_status()["available"]:
+        if not encoder_status(load=True)["available"]:
             self.skipTest("Optional local semantic model is not installed")
         values = semantic_similarities(
             "黑色头戴式耳机。左侧耳罩有磨损。地点：图书馆二楼",

@@ -54,11 +54,12 @@ def _unit(vector) -> tuple[float, ...]:
     return tuple(value / norm for value in values) if norm else values
 
 
-def encoder_status() -> dict:
+def encoder_status(*, load: bool = False) -> dict:
     enabled = bool(MODEL_NAME) and os.getenv("MATCHING_DISABLE_SEMANTIC_MODEL", "0") != "1"
+    encoder = get_encoder() if load else _encoder
     return {
         "enabled": enabled,
-        "available": get_encoder() is not None,
+        "available": encoder is not None,
         "model": MODEL_NAME if enabled else None,
         "cacheDir": str(MODEL_DIR),
     }

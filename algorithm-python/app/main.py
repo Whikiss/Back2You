@@ -1,4 +1,5 @@
 from datetime import datetime
+from contextlib import asynccontextmanager
 from typing import Literal
 
 from fastapi import FastAPI
@@ -14,12 +15,21 @@ from app.matcher import (
     rank_candidates,
     text_similarity as _text_similarity,
 )
-from app.embeddings import encoder_status
+from app.embeddings import encoder_status, get_encoder
+
+
+@asynccontextmanager
+async def lifespan(_app: FastAPI):
+    # Load the optional model before Uvicorn starts accepting traffic. Docker
+    # health checks stay lightweight and matching never pays cold-load latency.
+    get_encoder()
+    yield
 
 app = FastAPI(
     title="Back2You Matching Service",
     version="0.3.0",
     description="Explainable hybrid candidate ranking for lost and found items.",
+    lifespan=lifespan,
 )
 
 
@@ -43,7 +53,7 @@ class MatchRequest(BaseModel):
 
 @app.get("/internal/v1/health", tags=["matching"])
 def health() -> dict[str, object]:
-    semantic = encoder_status()
+    semantic = encoder_status(load=False)
     return {
         "service": "algorithm-api",
         "status": "ok",

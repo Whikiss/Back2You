@@ -13,9 +13,10 @@ ENV MATCHING_SEMANTIC_MODEL=${EMBEDDING_MODEL} \
     HF_HUB_DISABLE_SYMLINKS_WARNING=1
 RUN python -c "from fastembed import TextEmbedding; TextEmbedding(model_name='${EMBEDDING_MODEL}', cache_dir='/opt/models')"
 COPY app app
-RUN useradd --create-home back2you
+RUN useradd --create-home back2you \
+    && chown -R back2you:back2you /opt/models
 USER back2you
 EXPOSE 8001
-HEALTHCHECK --interval=15s --timeout=15s --start-period=600s --retries=10 CMD python -c "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8001/internal/v1/health',timeout=10)" || exit 1
+HEALTHCHECK --interval=30s --timeout=30s --start-period=600s --retries=10 CMD python -c "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8001/internal/v1/health',timeout=15)" || exit 1
 CMD ["python","-m","uvicorn","app.main:app","--host","0.0.0.0","--port","8001"]
 
