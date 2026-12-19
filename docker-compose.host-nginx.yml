@@ -1,0 +1,8 @@
+services:
+  # The host's existing Nginx owns ports 80/443 when this override is used.
+  caddy:
+    profiles: ["standalone-edge"]
+
+  frontend:
+    ports:
+      - "127.0.0.1:${FRONTEND_HTTP_PORT:-18080}:80"

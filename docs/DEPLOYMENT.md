@@ -61,6 +61,34 @@ docker compose --env-file .env.production -f docker-compose.prod.yml exec algori
 
 第二个请求应返回 `semanticModelAvailable: true` 和 `hybrid-semantic-v3`。
 
+## 使用服务器已有 Nginx
+
+如果服务器已经用宿主机 Nginx 或其他面板托管了网站，`80/443` 会被占用，Compose 内置的 Caddy 不应启动。改用仓库提供的主机 Nginx 覆盖配置：
+
+```bash
+docker compose \
+  --env-file .env.production \
+  -f docker-compose.prod.yml \
+  -f docker-compose.host-nginx.yml \
+  up -d --build --remove-orphans
+```
+
+该配置会停用 Caddy 服务，并把前端仅发布到 `127.0.0.1:18080`。公网请求由宿主机 Nginx 终止 TLS 后转发到该端口。若 `18080` 已被占用，可在 `.env.production` 设置 `FRONTEND_HTTP_PORT`。
+
+可按 [deploy/nginx/back2you.conf.example](../deploy/nginx/back2you.conf.example) 新建站点配置，替换域名和证书路径。启用配置前执行：
+
+```bash
+nginx -t
+```
+
+检查通过后再重载现有 Nginx：
+
+```bash
+nginx -s reload
+```
+
+不要覆盖或删除宿主机 Nginx 中其他网站的配置。使用主机 Nginx 后，更新或重启 Back2You 时也要继续带上同一个 `-f docker-compose.host-nginx.yml`。
+
 ## 千问图片识别
 
 默认使用 DashScope 兼容接口和 `qwen-vl-plus`：
