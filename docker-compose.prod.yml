@@ -83,7 +83,7 @@ services:
       SMTP_AUTH: ${SMTP_AUTH:-true}
       SMTP_TLS: ${SMTP_TLS:-true}
       MAIL_FROM: ${MAIL_FROM:?Set MAIL_FROM}
-      PUBLIC_URL: https://${DOMAIN:?Set DOMAIN}
+      PUBLIC_URL: ${PUBLIC_URL:-https://${DOMAIN:?Set DOMAIN}}
       VISION_ENABLED: ${VISION_ENABLED:-true}
       DASHSCOPE_API_KEY: ${DASHSCOPE_API_KEY:-}
       QWEN_BASE_URL: ${QWEN_BASE_URL:-https://dashscope.aliyuncs.com/compatible-mode/v1}

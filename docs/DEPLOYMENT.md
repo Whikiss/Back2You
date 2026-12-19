@@ -89,6 +89,33 @@ nginx -s reload
 
 不要覆盖或删除宿主机 Nginx 中其他网站的配置。使用主机 Nginx 后，更新或重启 Back2You 时也要继续带上同一个 `-f docker-compose.host-nginx.yml`。
 
+### 暂时没有域名
+
+可以直接使用服务器公网 IP 的 HTTP 地址，例如 `http://47.99.150.93`。在 `.env.production` 设置：
+
+```dotenv
+PUBLIC_URL=http://47.99.150.93
+```
+
+按 [deploy/nginx/back2you-ip.conf.example](../deploy/nginx/back2you-ip.conf.example) 新建宿主机 Nginx 站点，并把 `__SERVER_IP__` 替换为公网 IP。检查并重载：
+
+```bash
+nginx -t
+nginx -s reload
+```
+
+然后重新创建后端，使通知和邮件中的链接使用新地址：
+
+```bash
+docker compose \
+  --env-file .env.production \
+  -f docker-compose.prod.yml \
+  -f docker-compose.host-nginx.yml \
+  up -d --no-build backend frontend
+```
+
+纯 IP 的 HTTP 访问不会加密登录密码和 Session。它适合临时联调，不宜作为公开上线的长期方案。浏览器受信任的 HTTPS 仍需要一个域名，或使用支持公网 IP 标识符的 ACME 客户端申请证书。没有域名时，`sslip.io` 也可作为临时 HTTPS 域名。
+
 ## 千问图片识别
 
 默认使用 DashScope 兼容接口和 `qwen-vl-plus`：
