@@ -51,6 +51,8 @@ services:
       args:
         REGISTRY: ${IMAGE_REGISTRY:-docker.io}
         EMBEDDING_MODEL: ${EMBEDDING_MODEL:-BAAI/bge-small-zh-v1.5}
+        PIP_INDEX_URL: ${PIP_INDEX_URL:-https://pypi.org/simple}
+        HF_ENDPOINT: ${HF_ENDPOINT:-https://huggingface.co}
     restart: unless-stopped
     environment:
       MATCHING_SEMANTIC_MODEL: ${EMBEDDING_MODEL:-BAAI/bge-small-zh-v1.5}

@@ -33,6 +33,15 @@ chmod 600 .env.production
 
 如果服务器无法访问 Docker Hub，可在 `.env.production` 设置可用镜像源，例如 `IMAGE_REGISTRY=docker.m.daocloud.io`，并为 `CADDY_IMAGE`、`MYSQL_IMAGE` 设置可访问的镜像地址。
 
+中国内地服务器构建 Python 算法镜像时建议同时配置下载镜像：
+
+```dotenv
+PIP_INDEX_URL=https://mirrors.aliyun.com/pypi/simple/
+HF_ENDPOINT=https://hf-mirror.com
+```
+
+它们只影响镜像构建阶段的 pip 依赖和 Hugging Face 模型下载。使用海外服务器时可删除这两项，恢复官方源。
+
 ## 构建与启动
 
 ```bash
