@@ -2,7 +2,7 @@
 import { computed, ref, watch } from "vue";
 import { useRouter } from "vue-router";
 import Icon from "../components/Icon.vue";
-import { account, board, drafts, labels, picture, piece, records, platform, fetchRecord, fetchMatches, recordEvent } from "./store.js";
+import { account, board, drafts, labels, picture, records, platform, fetchRecord, fetchMatches, recordEvent } from "./store.js";
 import { uploadItemPhoto } from "./service.js";
 const props = defineProps({ id: String, matches: Boolean });
 const router = useRouter();
@@ -62,7 +62,7 @@ function found() {
   <section v-if="item" class="page detail">
     <div class="visual">
       <RouterLink to="/" class="back"><Icon name="arrow-left"/>物品大厅</RouterLink>
-      <img :src="picture(item)" :class="{ photo: item.photo }" :style="piece(item)" :alt="item.title" class="large">
+      <img :src="picture(item)" :class="{ photo: item.photo }" :alt="item.title" class="large">
       <div v-if="matches" class="identity"><span class="tag" :class="item.type">{{ labels[item.type] }}</span>
         <h2>{{ item.title }}</h2><span>{{ item.location }} · {{ item.time }}</span></div>
     </div>
@@ -73,7 +73,7 @@ function found() {
       <p v-else-if="!results.length && !loading">暂时没有匹配的{{ item.type === "LOST" ? "招领" : "寻物" }}信息</p>
       <RouterLink v-for="({item: other, reasons}, i) in results" :key="other.id"
         :to="'/items/' + other.id" class="candidate" :style="{ '--i': Math.min(i, 6) }" @click="board.id = other.id">
-        <img :src="picture(other)" alt="" :style="piece(other)">
+        <img :src="picture(other)" alt="">
         <div><b>{{ labels[other.type] }} · {{ other.title }}</b><p>{{ other.location }} · {{ other.time }}</p>
           <div class="options"><span v-for="reason in reasons" :key="reason">{{ reason }}</span></div>
         </div>

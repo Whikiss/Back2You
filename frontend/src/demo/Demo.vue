@@ -1,12 +1,14 @@
 <script setup>
-import { computed, nextTick, onMounted, ref, shallowRef, watch } from "vue";
+import { computed, onMounted, ref, shallowRef, watch } from "vue";
 import { useRouter } from "vue-router";
 import Icon from "../components/Icon.vue";
-import { account, role, active, changeView, palette, records, resetBoard, refresh, logout, error, notice } from "./store.js";
+import { account, role, active, palette, records, resetBoard, refresh, logout, error, notice } from "./store.js";
 
 const router = useRouter();
 const displayed = shallowRef(router.currentRoute.value);
 const main = ref();
+const transitionName = ref("page-forward");
+let historyPosition = Number(window.history.state?.position || 0);
 const backdrop = computed(() => {
   const { path, params, name } = displayed.value;
   const item = name === "board" ? active.value : records.value.find(x => x.id === params.id);
@@ -14,17 +16,18 @@ const backdrop = computed(() => {
     "/register": "#cbbdff", "/login": "#b8dffc" })[path] || "#ffda63";
 });
 
-// Keep the previous route mounted until the browser captures its geometry.
 watch(router.currentRoute, route => {
-  changeView(async () => {
-    if (route !== router.currentRoute.value) return;
-    displayed.value = route;
-    await nextTick();
-    window.scrollTo(0, 0);
-    main.value?.focus({ preventScroll: true });
-  });
+  if (route !== router.currentRoute.value) return;
+  const nextPosition = Number(window.history.state?.position || historyPosition);
+  transitionName.value = nextPosition < historyPosition ? "page-back" : "page-forward";
+  historyPosition = nextPosition;
+  displayed.value = route;
 });
 onMounted(refresh);
+function preparePage() {
+  window.scrollTo(0, 0);
+  main.value?.focus({ preventScroll: true });
+}
 function home() {
   if (displayed.value.name === "board") resetBoard();
 }
@@ -45,7 +48,11 @@ function home() {
     <div v-if="error || notice" class="service-message" role="status">{{ error || notice }}<button v-if="error" @click="refresh">重试</button><button @click="error = ''; notice = ''">关闭</button></div>
     <main ref="main" tabindex="-1">
       <RouterView :route="displayed" v-slot="{ Component }">
-        <component :is="Component" :key="displayed.path" />
+        <Transition :name="transitionName" mode="out-in" @before-enter="preparePage">
+          <div :key="displayed.path" class="route-view">
+            <component :is="Component" />
+          </div>
+        </Transition>
       </RouterView>
     </main>
   </div>

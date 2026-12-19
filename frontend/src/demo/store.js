@@ -1,4 +1,4 @@
-import { reactive, ref, computed, nextTick } from "vue";
+import { reactive, ref, computed } from "vue";
 import { searchItems } from "./catalog.js";
 import { usePlatform } from "../composables/usePlatform.js";
 import { apiMutation, apiRequest } from "../api/client.js";
@@ -13,20 +13,7 @@ export const palette = {
 };
 export const artUrl = key => "/objects/" + key + ".png";
 export const picture = item => item.photo || artUrl(item.art);
-export const piece = item => ({ viewTransitionName: "piece-" + item.id });
 export const motionOff = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-
-// Share one transition at a time between view switches and route changes.
-let transition;
-export function changeView(update) {
-  transition?.skipTransition();
-  if (!document.startViewTransition || motionOff()) return update();
-  transition = document.startViewTransition(async () => {
-    await update();
-    await nextTick();
-  });
-  transition.ready.catch(() => {}); // A new navigation may interrupt this one.
-}
 
 // The UI shares the existing authenticated API client and database-backed session.
 export const platform = usePlatform();

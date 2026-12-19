@@ -4,7 +4,7 @@ import { useRouter } from "vue-router";
 import Icon from "../components/Icon.vue";
 import {
   account, active, board, error, filters, labels, latest, loading, motionOff, palette,
-  picture, piece, recordEvent, records, refresh, resetBoard, visible,
+  picture, recordEvent, records, refresh, resetBoard, visible,
 } from "./store.js";
 
 const router = useRouter();
@@ -168,7 +168,7 @@ function neutral(e) {
               :style="position(pos)"
               :aria-label="(pos ? '选中' : '查看') + labels[item.type] + ' · ' + item.title" :aria-current="!pos || undefined"
               @pointermove="tilt" @pointerleave="neutral" @click="choose($event, item, pos)">
-              <span class="model"><img :src="picture(item)" :style="piece(item)" alt="" draggable="false" :class="{ photo: item.photo }"></span>
+              <span class="model"><img :src="picture(item)" alt="" draggable="false" :class="{ photo: item.photo }"></span>
               <span v-if="pos" class="side-label"><span :class="item.type">{{ labels[item.type] }}</span>{{ item.title }}<small>{{ item.location }}</small></span>
             </button>
           </div>
