@@ -57,6 +57,16 @@ MAILPIT_IMAGE=docker.m.daocloud.io/axllent/mailpit:v1.27
 
 普通注册接口只能创建 USER。首次创建管理员需在本地 `.env` 设置 `ADMIN_USERNAME` 和 `ADMIN_PASSWORD`，然后重新创建 backend 容器。密码至少 10 个字符，UTF-8 不超过 72 字节。没有默认管理员密码，不会自动把普通账号提升为管理员。本轮本地已创建 back2you_admin，随机密码保存在根目录未提交的 .env 中。
 
+### 带照片的演示数据
+
+本地数据库可以载入 19 条带实物照片的校园失物招领示例记录：
+
+```powershell
+python scripts/seed_demo.py --base-url http://127.0.0.1:8081/api/v1 --hide-legacy
+```
+
+脚本通过真实的注册、发布和图片上传接口写入数据，可以重复执行。`--hide-legacy` 只隐藏由 `campus_demo_*`、`lost_*`、`found_*` 等联调测试账号创建的旧记录，不会处理普通用户发布的内容。示例照片来自 Wikimedia Commons，具体作者、许可证和原始页面见 `scripts/demo-assets/SOURCES.md`。这些记录用于界面演示，不代表真实发生的失物事件。
+
 ### 邮件
 
 Compose 默认将邮件发送给本地 Mailpit。所有邮件都留在本机测试收件箱，不会送达真实邮箱。
