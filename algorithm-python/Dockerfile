@@ -16,6 +16,6 @@ COPY app app
 RUN useradd --create-home back2you
 USER back2you
 EXPOSE 8001
-HEALTHCHECK --interval=10s --timeout=3s CMD python -c "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8001/internal/v1/health',timeout=2)" || exit 1
+HEALTHCHECK --interval=15s --timeout=15s --start-period=600s --retries=10 CMD python -c "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8001/internal/v1/health',timeout=10)" || exit 1
 CMD ["python","-m","uvicorn","app.main:app","--host","0.0.0.0","--port","8001"]
 
